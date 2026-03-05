@@ -1,0 +1,440 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  @apply font-montserrat;
+}
+
+.section-container {
+  @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.section-padding {
+  @apply py-16 sm:py-20 lg:py-24;
+}
+
+.pill {
+  @apply inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1 text-xs font-medium uppercase tracking-[0.2em] text-charcoal/70 shadow-sm;
+}
+
+.card {
+  @apply rounded-3xl bg-white/90 p-6 shadow-soft backdrop-blur-sm;
+}
+
+.section-title {
+  @apply mb-4 font-playfair text-3xl sm:text-4xl lg:text-5xl tracking-tight text-charcoal;
+}
+
+.section-subtitle {
+  @apply mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-charcoal/60;
+}
+
+.muted-text {
+  @apply text-sm leading-relaxed text-charcoal/80;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-full bg-charcoal px-8 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white shadow-md transition hover:-translate-y-0.5 hover:bg-black hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cozy-light;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center rounded-full border border-charcoal/20 bg-white/60 px-6 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-charcoal/80 shadow-sm transition hover:bg-white hover:text-charcoal hover:shadow-md;
+}
+
+.divider {
+  @apply my-10 h-px w-full bg-gradient-to-r from-transparent via-charcoal/10 to-transparent;
+}
+
+.gallery-grid {
+  @apply grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5;
+}
+
+.gallery-item {
+  @apply relative overflow-hidden rounded-2xl bg-charcoal/5 shadow-md;
+}
+
+.gallery-image {
+  @apply h-40 w-full object-cover transition duration-500 ease-out group-hover:scale-110 sm:h-44 lg:h-52;
+}
+
+.gallery-overlay {
+  @apply pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal/70 via-charcoal/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100;
+}
+
+.gallery-label {
+  @apply absolute inset-x-0 bottom-0 flex justify-between px-3 pb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-white/90;
+}
+
+.services-grid {
+  @apply grid gap-6 md:grid-cols-2 xl:grid-cols-4;
+}
+
+.service-category-title {
+  @apply mb-4 font-playfair text-xl tracking-tight text-charcoal;
+}
+
+.service-item {
+  @apply flex items-baseline justify-between gap-3 py-1 text-sm text-charcoal/90;
+}
+
+.service-name {
+  @apply flex-1;
+}
+
+.service-price {
+  @apply shrink-0 text-xs font-semibold tracking-[0.18em] text-charcoal/70;
+}
+
+.contact-grid {
+  @apply grid gap-8 lg:grid-cols-[1.1fr,0.9fr] items-start;
+}
+
+.hours-grid {
+  @apply grid gap-2 text-sm text-charcoal/85;
+}
+
+.hours-row {
+  @apply flex items-center justify-between gap-4;
+}
+
+.hours-day {
+  @apply text-xs font-semibold uppercase tracking-[0.22em] text-charcoal/70;
+}
+
+.hours-time {
+  @apply text-sm text-charcoal/90;
+}
+
+.badge-soft {
+  @apply inline-flex items-center rounded-full bg-cozy/80 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-charcoal/80;
+}
+
+.footer-note {
+  @apply mt-6 border-t border-charcoal/10 pt-4 text-[11px] leading-relaxed text-charcoal/70;
+}
+
+.nav-shell {
+  @apply sticky top-0 z-40 border-b border-charcoal/10 bg-cozy-light/80 backdrop-blur-xl;
+}
+
+.nav-inner {
+  @apply mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8;
+}
+
+.nav-brand {
+  @apply inline-flex items-center gap-2;
+}
+
+.brand-mark {
+  @apply flex h-8 w-8 items-center justify-center rounded-full bg-charcoal text-xs font-semibold uppercase tracking-[0.15em] text-white shadow-md;
+}
+
+.brand-text {
+  @apply text-xs font-medium uppercase tracking-[0.25em] text-charcoal/80;
+}
+
+.nav-links {
+  @apply hidden items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.22em] text-charcoal/70 sm:flex;
+}
+
+.nav-link {
+  @apply cursor-pointer border-b border-transparent pb-1 transition hover:border-charcoal/50 hover:text-charcoal;
+}
+
+.nav-cta {
+  @apply hidden sm:inline-flex;
+}
+
+.hero-shell {
+  @apply relative overflow-hidden border-b border-charcoal/10 bg-gradient-to-b from-cozy-light via-cozy-light to-cozy/60;
+}
+
+.hero-grid {
+  @apply section-container section-padding grid gap-10 lg:grid-cols-[1.15fr,0.85fr] lg:items-center;
+}
+
+.hero-accent-orb {
+  @apply pointer-events-none absolute -right-32 top-[-6rem] h-72 w-72 rounded-full bg-charcoal/5 blur-3xl;
+}
+
+.hero-heading {
+  @apply mb-4 font-playfair text-4xl sm:text-5xl lg:text-6xl tracking-tight text-charcoal;
+}
+
+.hero-subheading {
+  @apply mb-6 text-sm font-medium uppercase tracking-[0.3em] text-charcoal/60;
+}
+
+.hero-copy {
+  @apply max-w-md text-sm leading-relaxed text-charcoal/80;
+}
+
+.hero-actions {
+  @apply mt-8 flex flex-wrap items-center gap-4;
+}
+
+.hero-secondary {
+  @apply text-[11px] font-medium uppercase tracking-[0.21em] text-charcoal/60;
+}
+
+.hero-card {
+  @apply card relative overflow-hidden border border-white/70 bg-white/90;
+}
+
+.hero-card-tag {
+  @apply absolute right-4 top-4 rounded-full bg-charcoal px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/90;
+}
+
+.hero-card-accent {
+  @apply absolute -right-10 -top-12 h-36 w-36 rounded-full bg-cozy/70 blur-3xl;
+}
+
+.hero-card-content {
+  @apply relative space-y-5;
+}
+
+.hero-card-line {
+  @apply h-px w-10 bg-charcoal/20;
+}
+
+.hero-card-title {
+  @apply font-playfair text-xl text-charcoal;
+}
+
+.hero-card-meta {
+  @apply text-[11px] font-medium uppercase tracking-[0.22em] text-charcoal/60;
+}
+
+.hero-card-note {
+  @apply text-xs leading-relaxed text-charcoal/80;
+}
+
+.hero-badge-row {
+  @apply flex flex-wrap gap-2 text-[11px] text-charcoal/70;
+}
+
+.kv-pill {
+  @apply rounded-full bg-cozy/90 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.22em] text-charcoal/80;
+}
+
+.kv-dot {
+  @apply h-1.5 w-1.5 rounded-full bg-charcoal/60;
+}
+
+.about-grid {
+  @apply section-container section-padding grid gap-10 lg:grid-cols-[0.95fr,1.05fr] lg:items-center;
+}
+
+.portrait-shell {
+  @apply relative mx-auto h-[360px] w-[260px] overflow-hidden rounded-[32px] bg-cozy/80 shadow-soft sm:h-[420px] sm:w-[300px] md:h-[460px] md:w-[320px] lg:h-[500px] lg:w-[360px];
+}
+
+.portrait-frame {
+  @apply absolute inset-4 rounded-[28px] border border-white/70 bg-gradient-to-b from-charcoal/90 via-charcoal/85 to-charcoal/75;
+}
+
+.portrait-placeholder {
+  @apply absolute inset-6 flex flex-col items-center justify-center gap-3 rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.12),_transparent_60%),_radial-gradient(circle_at_bottom,_rgba(255,255,255,0.06),_transparent_55%)] text-center;
+}
+
+.portrait-label {
+  @apply rounded-full bg-white/15 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.22em] text-white/85 backdrop-blur;
+}
+
+.portrait-title {
+  @apply font-playfair text-xl text-white;
+}
+
+.portrait-sub {
+  @apply text-xs font-medium uppercase tracking-[0.24em] text-white/70;
+}
+
+.portrait-note {
+  @apply max-w-[200px] text-[11px] leading-relaxed text-white/70;
+}
+
+.portrait-shadow {
+  @apply absolute -bottom-10 left-8 h-32 w-32 rounded-full bg-cozy/70 blur-3xl;
+}
+
+.portrait-tag {
+  @apply absolute -left-3 top-6 rotate-[-7deg] rounded-full bg-white px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-charcoal shadow-md;
+}
+
+.about-copy-shell {
+  @apply space-y-6;
+}
+
+.about-eyebrow {
+  @apply section-subtitle;
+}
+
+.about-heading {
+  @apply section-title;
+}
+
+.about-text {
+  @apply muted-text space-y-4;
+}
+
+.about-highlights {
+  @apply flex flex-wrap gap-3 text-[11px] text-charcoal/75;
+}
+
+.highlight-pill {
+  @apply inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1 shadow-sm;
+}
+
+.highlight-icon {
+  @apply h-1.5 w-1.5 rounded-full bg-charcoal/70;
+}
+
+.highlight-text {
+  @apply font-medium uppercase tracking-[0.22em];
+}
+
+.services-shell {
+  @apply section-container section-padding space-y-8;
+}
+
+.services-header {
+  @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+}
+
+.products-grid {
+  @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.product-card {
+  @apply flex flex-col overflow-hidden rounded-2xl border border-charcoal/10 bg-white/90 shadow-soft;
+}
+
+.product-image {
+  @apply h-40 w-full bg-cozy/70 object-cover sm:h-44;
+}
+
+.product-body {
+  @apply flex flex-1 flex-col justify-between gap-2 px-4 py-3;
+}
+
+.product-name {
+  @apply font-medium text-sm text-charcoal;
+}
+
+.product-note {
+  @apply text-xs text-charcoal/70;
+}
+
+.product-link {
+  @apply mt-1 inline-flex text-[11px] font-semibold uppercase tracking-[0.18em] text-charcoal underline-offset-2 hover:underline;
+}
+
+.services-intro {
+  @apply max-w-xl;
+}
+
+.services-meta {
+  @apply flex flex-col gap-2 text-xs text-charcoal/70 sm:text-right;
+}
+
+.gallery-shell {
+  @apply section-container section-padding space-y-8;
+}
+
+.gallery-header {
+  @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+}
+
+.gallery-note {
+  @apply max-w-md text-xs text-charcoal/70;
+}
+
+.contact-shell {
+  @apply section-container section-padding space-y-8;
+}
+
+.contact-header {
+  @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+}
+
+.contact-actions {
+  @apply flex flex-wrap gap-3 text-xs text-charcoal/75;
+}
+
+.contact-chip {
+  @apply inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 shadow-sm;
+}
+
+.dot {
+  @apply h-1.5 w-1.5 rounded-full bg-emerald-500;
+}
+
+.contact-card {
+  @apply contact-grid;
+}
+
+.contact-column {
+  @apply card border border-white/70 bg-white/95;
+}
+
+.contact-label {
+  @apply mb-1 text-xs font-semibold uppercase tracking-[0.24em] text-charcoal/60;
+}
+
+.contact-title {
+  @apply mb-4 font-playfair text-xl text-charcoal;
+}
+
+.contact-text {
+  @apply text-sm leading-relaxed text-charcoal/85;
+}
+
+.contact-list {
+  @apply mt-4 space-y-2 text-sm text-charcoal/90;
+}
+
+.contact-link {
+  @apply font-medium text-charcoal underline-offset-2 transition hover:text-black hover:underline;
+}
+
+.map-placeholder {
+  @apply mt-5 h-40 w-full rounded-2xl border border-dashed border-charcoal/20 bg-cozy/60 text-center text-xs text-charcoal/60 flex items-center justify-center;
+}
+
+.site-footer {
+  @apply border-t border-charcoal/10 bg-cozy/80;
+}
+
+.footer-inner {
+  @apply section-container flex flex-col gap-4 py-6 text-[11px] text-charcoal/70 sm:flex-row sm:items-center sm:justify-between;
+}
+
+.footer-links {
+  @apply flex flex-wrap gap-3;
+}
+
+.footer-link {
+  @apply cursor-pointer underline-offset-2 hover:text-charcoal hover:underline;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
