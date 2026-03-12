@@ -1,39 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useContent } from './useContent';
+import EditPanel from './EditPanel';
 
-const services = {
-  'Hair Styling': [
-    { name: "Women's Haircut", price: '$85+' },
-    { name: "Men's Haircut", price: '$50+' },
-    { name: 'Blow Dry', price: '$60+' },
-    { name: 'Curly Haircut', price: '$110+' },
-    { name: "Children's", price: '$55+' },
-    { name: 'Bang Trim', price: '$15+' },
-  ],
-  Color: [
-    { name: 'Root Refresh', price: '$89+' },
-    { name: 'Gloss', price: '$40+' },
-    { name: 'Color Camo', price: '$51+' },
-    { name: 'Base Bump', price: '$52+' },
-    { name: 'Full Highlight', price: '$165' },
-    { name: 'Partial Highlight', price: '$120+' },
-    { name: 'Accent Highlight', price: '$80+' },
-    { name: 'Balayage', price: '$180+' },
-  ],
-  Treatments: [
-    { name: 'Masque', price: '$15+' },
-    { name: 'Serum', price: '$15+' },
-    { name: 'Demineralize', price: '$15+' },
-    { name: 'Clarify', price: '$25+' },
-    { name: 'Deep Conditioning', price: '$30+' },
-    { name: 'Bonder', price: '$30+' },
-  ],
-  Waxing: [
-    { name: 'Lip', price: '$15' },
-    { name: 'Chin', price: '$15' },
-    { name: 'Eyebrow', price: '$20' },
-    { name: 'Full Face', price: '$35' },
-  ],
-};
+const ADMIN_PIN = import.meta.env.VITE_ADMIN_PIN || '1234';
 
 function scrollToSection(id) {
   const el = document.getElementById(id);
@@ -43,8 +12,101 @@ function scrollToSection(id) {
 }
 
 function App() {
+  const { content, setContent, saveContent, loading } = useContent();
+  const [editMode, setEditMode] = useState(false);
+  const [showPinModal, setShowPinModal] = useState(false);
+  const [pinValue, setPinValue] = useState('');
+  const [pinError, setPinError] = useState(false);
+  const pinRef = useRef('');
+
+  useEffect(() => {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('editMode') === '1') {
+      setEditMode(true);
+    }
+  }, []);
+
+  const openEdit = () => setShowPinModal(true);
+  const closePinModal = () => {
+    setShowPinModal(false);
+    setPinValue('');
+    setPinError(false);
+  };
+  const submitPin = () => {
+    if (pinValue === ADMIN_PIN) {
+      pinRef.current = pinValue;
+      setEditMode(true);
+      try { sessionStorage.setItem('editMode', '1'); } catch (_) {}
+      closePinModal();
+    } else {
+      setPinError(true);
+    }
+  };
+  const exitEditMode = () => {
+    setEditMode(false);
+    pinRef.current = '';
+    try { sessionStorage.removeItem('editMode'); } catch (_) {}
+  };
+
+  const handleSave = async (form) => {
+    await saveContent(pinRef.current, form);
+  };
+
+  const c = content;
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cozy-light text-charcoal">
+        <p className="text-sm text-charcoal/70">Loading…</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-cozy-light text-charcoal">
+      {/* Discreet edit entry */}
+      {!editMode && (
+        <button
+          type="button"
+          onClick={openEdit}
+          className="fixed bottom-4 right-4 z-30 rounded-full bg-charcoal/10 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-charcoal/60 hover:bg-charcoal/20 hover:text-charcoal"
+          aria-label="Edit site"
+        >
+          Edit
+        </button>
+      )}
+
+      {/* PIN modal */}
+      {showPinModal && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-charcoal/40 p-4" onClick={closePinModal}>
+          <div className="w-full max-w-xs rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <p className="mb-3 text-sm text-charcoal/80">Enter PIN</p>
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              value={pinValue}
+              onChange={(e) => { setPinValue(e.target.value); setPinError(false); }}
+              onKeyDown={(e) => e.key === 'Enter' && submitPin()}
+              placeholder="••••"
+              className="mb-3 w-full rounded-lg border border-charcoal/20 px-3 py-2 text-sm focus:border-charcoal/40 focus:outline-none"
+            />
+            {pinError && <p className="mb-3 text-xs text-red-600">Wrong PIN</p>}
+            <div className="flex gap-2">
+              <button type="button" onClick={submitPin} className="rounded-full bg-charcoal px-4 py-2 text-xs font-semibold text-white hover:bg-black">OK</button>
+              <button type="button" onClick={closePinModal} className="rounded-full border border-charcoal/20 px-4 py-2 text-xs font-medium text-charcoal/70 hover:bg-charcoal/5">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit panel */}
+      {editMode && (
+        <>
+          <div className="fixed inset-0 z-40 bg-charcoal/20" onClick={exitEditMode} aria-hidden />
+          <EditPanel content={content} onSave={handleSave} onClose={exitEditMode} />
+        </>
+      )}
+
       {/* Navigation */}
       <header className="nav-shell">
         <div className="nav-inner">
@@ -53,31 +115,20 @@ function App() {
             type="button"
             onClick={() => scrollToSection('top')}
           >
-            <span className="brand-text">Dane and Hair · Suite 2</span>
+            <span className="brand-text">{c.nav.brandText}</span>
           </button>
 
           <nav className="nav-links" aria-label="Main navigation">
-            <button
-              type="button"
-              className="nav-link"
-              onClick={() => scrollToSection('about')}
-            >
-              About
-            </button>
-            <button
-              type="button"
-              className="nav-link"
-              onClick={() => scrollToSection('services')}
-            >
-              Services
-            </button>
-            <button
-              type="button"
-              className="nav-link"
-              onClick={() => scrollToSection('contact')}
-            >
-              Contact
-            </button>
+            {c.nav.links.map((link) => (
+              <button
+                key={link.sectionId}
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection(link.sectionId)}
+              >
+                {link.label}
+              </button>
+            ))}
           </nav>
 
           <button
@@ -85,7 +136,7 @@ function App() {
             className="btn-primary nav-cta"
             onClick={() => scrollToSection('contact')}
           >
-            Book an Appointment
+            {c.nav.cta}
           </button>
         </div>
       </header>
@@ -96,20 +147,14 @@ function App() {
           <div className="hero-accent-orb" aria-hidden="true" />
           <div className="hero-grid">
             <div>
-              <p className="hero-subheading">
-                A+Co Salon Suites · Simsbury, CT
-              </p>
+              <p className="hero-subheading">{c.hero.subheading}</p>
 
               <h1 className="hero-heading">
-                Dana
-                <span className="block">Carlson</span>
+                {c.hero.firstName}
+                <span className="block">{c.hero.lastName}</span>
               </h1>
 
-              <p className="hero-copy">
-                Soft, wearable hair that feels like you. Thoughtful cuts,
-                modern color, and finishing details in a calm, private suite at
-                A+Co Salon Suites.
-              </p>
+              <p className="hero-copy">{c.hero.copy}</p>
 
               <div className="hero-actions">
                 <button
@@ -117,18 +162,16 @@ function App() {
                   className="btn-primary"
                   onClick={() => scrollToSection('contact')}
                 >
-                  Book an Appointment
+                  {c.hero.ctaPrimary}
                 </button>
                 <button
                   type="button"
                   className="btn-ghost"
                   onClick={() => scrollToSection('services')}
                 >
-                  View Services
+                  {c.hero.ctaSecondary}
                 </button>
               </div>
-
-              {/* Removed extra repeated hero tagline to keep things minimal */}
             </div>
           </div>
         </section>
@@ -140,7 +183,7 @@ function App() {
               <div className="portrait-frame" />
               <img
                 src="/assets/dana-profile-image.png"
-                alt="Dana Carlson, stylist at Dane and Hair"
+                alt={`${c.hero.firstName} ${c.hero.lastName}, stylist at Dane and Hair`}
                 className="absolute inset-6 h-[calc(100%-3rem)] w-[calc(100%-3rem)] rounded-3xl object-cover"
                 loading="lazy"
               />
@@ -149,26 +192,19 @@ function App() {
           </div>
 
           <div className="about-copy-shell">
-            <h2 className="about-heading">Meet Dana</h2>
+            <h2 className="about-heading">{c.about.heading}</h2>
 
             <div className="about-text">
-              <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
-                tempus sapien imperdiet sollicitudin, velit erat posuere dui.
-                Integer egestas venenatis metus, vitae interdum ipsum, in
-                laoreet dolor pretium eu.
-              </p>
+              <p>{c.about.paragraph}</p>
             </div>
 
             <div className="about-highlights">
-              <span className="highlight-pill">
-                <span className="highlight-icon" />
-                <span className="highlight-text">Blonding &amp; dimension</span>
-              </span>
-              <span className="highlight-pill">
-                <span className="highlight-icon" />
-                <span className="highlight-text">Healthy, wearable color</span>
-              </span>
+              {c.about.highlights.map((text) => (
+                <span key={text} className="highlight-pill">
+                  <span className="highlight-icon" />
+                  <span className="highlight-text">{text}</span>
+                </span>
+              ))}
             </div>
           </div>
         </section>
@@ -178,11 +214,11 @@ function App() {
         {/* Services */}
         <section id="services" className="services-shell">
           <header className="services-header">
-            <h2 className="section-title">Services &amp; Pricing</h2>
+            <h2 className="section-title">{c.services.sectionTitle}</h2>
           </header>
 
           <div className="services-grid">
-            {Object.entries(services).map(([category, items]) => (
+            {Object.entries(c.services.categories).map(([category, items]) => (
               <article key={category} className="card">
                 <h3 className="service-category-title">{category}</h3>
                 <dl className="space-y-1">
@@ -197,10 +233,7 @@ function App() {
             ))}
           </div>
 
-          <p className="footer-note">
-            *All pricing are starting points and may take multiple services to
-            reach your desired result.
-          </p>
+          <p className="footer-note">{c.services.footerNote}</p>
         </section>
 
         <div className="divider" />
@@ -208,32 +241,30 @@ function App() {
         {/* Products */}
         <section className="services-shell">
           <header className="services-header">
-            <h2 className="section-title">Favorite Products</h2>
+            <h2 className="section-title">{c.products.sectionTitle}</h2>
           </header>
           <div className="products-grid">
-            {[1, 2, 3].map((idx) => (
+            {c.products.items.map((item, idx) => (
               <article key={idx} className="product-card">
                 <div className="bg-cozy/80">
                   <img
                     src="/assets/product-placeholder.png"
-                    alt="Product placeholder"
+                    alt={item.name}
                     className="product-image"
                     loading="lazy"
                   />
                 </div>
                 <div className="product-body">
                   <div>
-                    <p className="product-name">Product name</p>
-                    <p className="product-note">
-                      Add a short note and your affiliate link.
-                    </p>
+                    <p className="product-name">{item.name}</p>
+                    <p className="product-note">{item.note}</p>
                   </div>
                   <a
-                    href="#"
-                    onClick={(e) => e.preventDefault()}
+                    href={item.url || '#'}
+                    onClick={(e) => !item.url && e.preventDefault()}
                     className="product-link"
                   >
-                    Add link
+                    {item.url ? 'View' : 'Add link'}
                   </a>
                 </div>
               </article>
@@ -247,23 +278,16 @@ function App() {
         <section id="contact" className="contact-shell">
           <header className="contact-header">
             <div>
-              <p className="section-subtitle">Contact &amp; Hours</p>
-              <h2 className="section-title">
-                Ready when you are to love your hair.
-              </h2>
+              <p className="section-subtitle">{c.contact.sectionSubtitle}</p>
+              <h2 className="section-title">{c.contact.sectionTitle}</h2>
             </div>
           </header>
 
           <div className="contact-card">
-            {/* Contact Details */}
             <div className="contact-column">
-              <p className="contact-label">Direct Contact</p>
-              <h3 className="contact-title">Book with Dana</h3>
-              <p className="contact-text">
-                For appointments, questions about services, or to discuss your
-                hair goals before booking, reach out directly using the details
-                below.
-              </p>
+              <p className="contact-label">{c.contact.contactLabel}</p>
+              <h3 className="contact-title">{c.contact.contactTitle}</h3>
+              <p className="contact-text">{c.contact.contactIntro}</p>
 
               <dl className="contact-list">
                 <div>
@@ -271,8 +295,11 @@ function App() {
                     Phone
                   </dt>
                   <dd>
-                    <a href="tel:+18603067666" className="contact-link">
-                      (860) 306-7666
+                    <a
+                      href={`tel:+1${(c.contact.phoneRaw || c.contact.phone).replace(/\D/g, '')}`}
+                      className="contact-link"
+                    >
+                      {c.contact.phone}
                     </a>
                   </dd>
                 </div>
@@ -282,10 +309,10 @@ function App() {
                   </dt>
                   <dd>
                     <a
-                      href="mailto:DaneandHair@gmail.com"
+                      href={`mailto:${c.contact.email}`}
                       className="contact-link"
                     >
-                      DaneandHair@gmail.com
+                      {c.contact.email}
                     </a>
                   </dd>
                 </div>
@@ -294,11 +321,11 @@ function App() {
               <div className="mt-5">
                 <p className="contact-label">Location</p>
                 <p className="contact-text">
-                  A+Co Salon Suites
+                  {c.contact.locationName}
                   <br />
-                  2 Gordon Street, Suite 2
+                  {c.contact.locationStreet}
                   <br />
-                  Simsbury, CT 06070
+                  {c.contact.locationCity}
                 </p>
               </div>
 
@@ -312,34 +339,21 @@ function App() {
               </div>
             </div>
 
-            {/* Hours */}
             <div className="contact-column">
-              <p className="contact-label">Hours</p>
-              <h3 className="contact-title">Suite Schedule</h3>
+              <p className="contact-label">{c.contact.hoursLabel}</p>
+              <h3 className="contact-title">{c.contact.hoursTitle}</h3>
 
               <div className="hours-grid" aria-label="Business hours">
-                <div className="hours-row">
-                  <span className="hours-day">Tue · Wed</span>
-                  <span className="hours-time">8:45am – 5:00pm</span>
-                </div>
-                <div className="hours-row">
-                  <span className="hours-day">Thu</span>
-                  <span className="hours-time">12:00pm – 8:00pm</span>
-                </div>
-                <div className="hours-row">
-                  <span className="hours-day">Fri</span>
-                  <span className="hours-time">8:45am – 1:45pm</span>
-                </div>
-                <div className="hours-row">
-                  <span className="hours-day">Sat · Sun · Mon</span>
-                  <span className="hours-time">Closed</span>
-                </div>
+                {c.contact.hoursRows.map((row, i) => (
+                  <div key={i} className="hours-row">
+                    <span className="hours-day">{row.day}</span>
+                    <span className="hours-time">{row.time}</span>
+                  </div>
+                ))}
               </div>
 
               <p className="mt-5 text-xs leading-relaxed text-charcoal/75">
-                If you&apos;re unsure which services to book or need help
-                building a maintenance plan, feel free to call or email before
-                scheduling so we can choose the right services for your hair.
+                {c.contact.helperParagraph}
               </p>
             </div>
           </div>
@@ -349,17 +363,14 @@ function App() {
       {/* Footer */}
       <footer className="site-footer">
         <div className="footer-inner">
-          <p>
-            © {new Date().getFullYear()} Dane and Hair · Suite 2 · Dana
-            Carlson.
-          </p>
+          <p>© {new Date().getFullYear()} {c.footer.copyright}</p>
           <div className="footer-links">
             <button
               type="button"
               className="footer-link"
               onClick={() => scrollToSection('top')}
             >
-              Back to top
+              {c.footer.linkTop}
             </button>
             <span className="text-charcoal/40">/</span>
             <button
@@ -367,7 +378,7 @@ function App() {
               className="footer-link"
               onClick={() => scrollToSection('services')}
             >
-              View services
+              {c.footer.linkServices}
             </button>
           </div>
         </div>
@@ -377,4 +388,3 @@ function App() {
 }
 
 export default App;
-
